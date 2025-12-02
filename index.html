@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Caída del Olimpo | Audiolibro Accesible</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Merriweather', serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        
+        .font-dyslexic {
+            font-family: 'Atkinson Hyperlegible', sans-serif !important;
+        }
+
+        h1, h2, h3, .cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        .prose-custom {
+            line-height: 2;
+            font-size: 1.15rem;
+        }
+
+        .highlight-active {
+            background-color: rgba(251, 191, 36, 0.2); /* Amber 400 with opacity */
+            color: #fbbf24;
+            border-radius: 4px;
+            padding: 2px 4px;
+            margin: -2px -4px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.1);
+        }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        .bar {
+            width: 6px;
+            background: #fbbf24;
+            animation: equalize 1s infinite;
+            border-radius: 2px;
+        }
+        @keyframes equalize {
+            0% { height: 10px; }
+            50% { height: 30px; }
+            100% { height: 10px; }
+        }
+        .playing .bar:nth-child(1) { animation-delay: -0.4s; }
+        .playing .bar:nth-child(2) { animation-delay: -0.2s; }
+        .playing .bar:nth-child(3) { animation-delay: -0.6s; }
+        .playing .bar:nth-child(4) { animation-delay: -0.8s; }
+        .playing .bar:nth-child(5) { animation-delay: -1.0s; }
+        .paused .bar { animation-play-state: paused; height: 5px; background: #475569; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-black">
+
+    <div class="max-w-6xl w-full bg-slate-900/90 backdrop-blur-md rounded-3xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col md:flex-row h-[90vh]">
+        
+        <div class="md:w-1/3 bg-slate-950 p-8 flex flex-col justify-between border-r border-slate-800 relative shadow-inner">
+            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-900/20 via-slate-950 to-slate-950 pointer-events-none"></div>
+            
+            <div class="z-10 relative">
+                <div class="flex items-center gap-2 mb-4 text-amber-500">
+                    <i data-lucide="headphones" class="w-6 h-6"></i>
+                    <span class="text-xs tracking-[0.2em] uppercase font-bold cinzel">Modo Inmersivo</span>
+                </div>
+                <h1 class="text-3xl md:text-4xl font-bold text-slate-100 cinzel mb-3 leading-tight drop-shadow-md">La Caída del Olimpo</h1>
+                <p class="text-slate-400 text-sm border-l-2 border-amber-600 pl-3 italic">Adaptación dramatizada con seguimiento de lectura.</p>
+            </div>
+
+            <div class="flex-grow flex flex-col justify-center items-center gap-8 z-10 my-6">
+                <div id="visualizer" class="h-16 flex items-end justify-center gap-1.5 paused">
+                    <div class="bar h-2 bg-amber-600"></div>
+                    <div class="bar h-2 bg-amber-500"></div>
+                    <div class="bar h-2 bg-yellow-500"></div>
+                    <div class="bar h-2 bg-amber-500"></div>
+                    <div class="bar h-2 bg-amber-600"></div>
+                </div>
+
+                <div class="relative group">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-amber-600 to-yellow-600 rounded-full blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
+                    <button id="playBtn" class="relative w-24 h-24 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 hover:border-amber-500/50 transition-all flex items-center justify-center shadow-2xl">
+                        <i id="playIcon" data-lucide="play" class="w-10 h-10 text-amber-500 fill-amber-500 ml-1"></i>
+                        <i id="pauseIcon" data-lucide="pause" class="w-10 h-10 text-amber-500 fill-amber-500 hidden"></i>
+                    </button>
+                </div>
+
+                <div id="nowPlaying" class="h-8 text-center">
+                    <span class="text-xs text-amber-500/80 uppercase tracking-widest font-semibold transition-opacity opacity-0 duration-500" id="characterLabel">Narrador</span>
+                </div>
+
+                <div class="w-full space-y-6 bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                    <div class="space-y-2">
+                         <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs text-slate-400 uppercase font-bold tracking-wider">Progreso</label>
+                            <span id="progressText" class="text-xs text-amber-500 font-mono">0%</span>
+                         </div>
+                         <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div id="progressBar" class="bg-amber-600 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <button id="fontToggleBtn" class="flex items-center justify-center gap-2 p-2 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition-colors">
+                            <i data-lucide="type" class="w-4 h-4"></i>
+                            <span>Fuente Legible</span>
+                        </button>
+                        <button id="restartBtn" class="flex items-center justify-center gap-2 p-2 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition-colors">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Reiniciar</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center z-10">
+                <p class="text-[10px] text-slate-600 uppercase">Motor de Audio: Web Speech API</p>
+            </div>
+        </div>
+
+        <div class="md:w-2/3 bg-slate-900 relative flex flex-col">
+            <div class="absolute inset-0 overflow-y-auto p-8 md:p-16 scroll-smooth" id="textContainer">
+                <div id="contentArea" class="prose-custom text-slate-300 max-w-2xl mx-auto pb-20">
+                </div>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-slate-900 to-transparent pointer-events-none"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
+            initAudioBook();
+        });
+
+        
+        const rawSegments = [
+            { t: "La tierra de Grecia se quejaba y lamentaba, no había sufrido tanto desde la rebelión de los Dioses contra el reinado de Cronos.", r: "narrator" },
+            { t: "Y la culpa de todo la tenían los propios Dioses, se habían vuelto complacientes y desatendido sus obligaciones, favorecían a los humanos y les dejaban expandirse como un cáncer, mientras se vanagloriaban de ser adorados.", r: "narrator" },
+            { t: "Era solo cuestión de tiempo que aquellos que tenían sangre divina o titánica se alzarán contra esa injusticia perpetrada por el gobierno corrupto del Olimpo.", r: "narrator" },
+            { t: "Hades había visto la magnitud de lo que se enfrentaban sus hermanos, pues una horda de gigantes, cíclopes y semititanes había atacado el Inframundo, su propósito estaba claro: liberar a Cronos y los Titanes encerrados en las profundidades del Tártaro.", r: "narrator" },
+            { t: "Había pedido ayuda a Zeus y al resto de Dioses, pero ninguno vino en su auxilio, más preocupados en sus maquinaciones y depravaciones que en evitar el colapso del actual status quo.", r: "narrator" },
+            { t: "La lucha había sido encarnizada y violenta, pero al final ni siquiera un Dios podría solo contra tal ejército.", r: "narrator" },
+            { t: "Su último acto fue mandar a Perséfone y sus hijos a esconderse al Elíseo, para luego sellar su entrada y evitar que las almas de los inocentes fueran tomadas.", r: "narrator" },
+            { t: "El frío sobre su carne desnuda lo despertó.", r: "narrator" },
+            { t: "El dolor de las heridas y el roce de las frías cadenas lo hizo estremecerse.", r: "narrator" },
+            { t: "Había sido atado a un colosal poste que era usado como estandarte de aquel ejército y obligado a ver cómo el reinado de los Dioses del Olimpo y de la Humanidad llegaba a su fin.", r: "narrator" },
+            
+            { t: "La marcha hacía temblar la tierra, derrumbaba montañas y arrasaba bosques.", r: "narrator" },
+            { t: "Las arpías, centauros y faunos marchaban como exploradores e incursores, saqueando y matando en las pequeñas aldeas al paso de la horda.", r: "narrator" },
+            { t: "Los gigantes, cíclopes, semititanes y titanes avanzaban tras ellos, pisoteando los edificios y cultivos sin piedad, mientras que en la retaguardia los seguían gorgonas con arcos, espectros condenados del Tártaro y humanos que habían renunciado a los Dioses del Olimpo en busca de sobrevivir al fin de su reinado.", r: "narrator" },
+            
+            { t: "Cronos se acercó al Titán que portaba el estandarte de donde colgaba su primogénito, el Dios Hades.", r: "narrator" },
+            { t: "Lo miró con una sonrisa de desprecio.", r: "narrator" },
+
+            { t: "—El fin del reinado de mis hijos ha llegado, mi pequeño.", r: "cronos" },
+            { t: "La voz de Cronos sonaba con tonos y ecos imposibles, negó con su cabeza haciendo que su largo cabello blanco se agitara.", r: "narrator" },
+            { t: "—Has sido diligente en tu trabajo de gobernar el Inframundo y mantenernos presos, es una lástima que tus hermanos y hermanas te abandonaran a tu suerte.", r: "cronos" },
+
+            { t: "—Puede... pero ya te derrotamos una vez, padre...", r: "hades" },
+            { t: "Las palabras salieron como un siseo de los cortados labios de Hades, mientras sostuvo la mirada de su padre desde su posición encadenado.", r: "narrator" },
+            { t: "—Te recuerdo que la profecía de Urano todavía está vigente...", r: "hades" },
+
+            { t: "—Es cierto, pero he tenido tiempo para reflexionar sobre mis errores en mi encierro.", r: "cronos" },
+            { t: "Asintió Crono con solemnidad y sonrió nuevamente a su hijo.", r: "narrator" },
+            { t: "—Veremos si tienes razón o no, espero que disfrutes del espectáculo de la caída de tus hermanos y hermanas.", r: "cronos" },
+
+            { t: "Cronos señaló la alta montaña que se alzaba ante ellos: el monte Olimpo, la morada de los Dioses.", r: "narrator" },
+            { t: "En las faldas de la montaña ya formaban regimientos humanos de diferentes ciudades como Tebas, Esparta o Atenas, junto a ellos un ejército de autómatas de diferentes tamaños y máquinas de guerra extrañas forjadas por el Dios Hefesto.", r: "narrator" },
+            { t: "Todos los Dioses Olímpicos estaban allí, a la cabeza de la última resistencia contra aquellos que ellos mismo habían marginado y dado de lado.", r: "narrator" },
+            { t: "Zeus se alzaba sobre aquellas fuerzas empuñando el rayo.", r: "narrator" },
+            { t: "Su rostro palideció al ver a los Titanes, a su padre y al maltratado Hades, que colgaba como un adorno más del asta del estandarte del ejército enemigo.", r: "narrator" },
+
+            { t: "Hades observó los dos ejércitos desde su privilegiada posición.", r: "narrator" },
+            { t: "Sabía que aquella batalla iba a ser más cruenta y destructiva que la rebelión contra su padre milenios atrás.", r: "narrator" },
+            { t: "Los cuernos sonaban y el ejército dirigido por Cronos se unió en regimientos y formó una línea de combate contra los defensores del Olimpo.", r: "narrator" },
+            { t: "Durante un instante que pareció durar una eternidad, ambos ejércitos se observaron, midiendo sus respectivas fuerzas.", r: "narrator" },
+
+            { t: "Un instante después se desató el infierno.", r: "narrator" },
+            { t: "Una lluvia de piedras del tamaño de casas pequeñas cayó sobre los defensores, arrojadas por los cíclopes desde las líneas traseras del ejército invasor.", r: "narrator" },
+            { t: "Los gritos de dolor y pánico se desataron por las líneas olímpicas, mientras las balistas, catapultas y arqueros respondían el fuego.", r: "narrator" },
+            { t: "Ambos ejércitos se lanzaron a la carga, chocando con una brutalidad y ferocidad antinatural.", r: "narrator" },
+            { t: "Las garras y las espadas chocaban, las arpías descendían sobre las líneas mortales, agarrando a víctimas y alzando el vuelo, para arrojarlas desde las alturas, solo para luego ser derribadas por las flechas de los arqueros.", r: "narrator" },
+            { t: "Gigantes cargaban aplastando a mortales y autómatas hasta ser abatidos por las largas picas de las falanges de humanos.", r: "narrator" },
+
+            { t: "Pero aquellos combates eran cosas infantiles, pues la devastación se alzaba entre la lucha de dioses y titanes.", r: "narrator" },
+            { t: "Rayos caían del cielo con un simple movimiento de la mano de Zeus, géiseres salían disparados de las entrañas de la tierra a las órdenes de Poseidón, las plantas se rebelaban y atrapaban a los incautos sirviendo a Deméter, Hera lanzaba flujos de energía desde sus manos y Hestia hacía llover fuego del cielo.", r: "narrator" },
+            { t: "Pese a ello, los Titanes seguían luchando, usando sus poderes elementales para responder aquellos ataques y obligando a retroceder a los Dioses.", r: "narrator" },
+            { t: "Cronos retrocedía el tiempo segundos hacia atrás para que sus guerreros esquivaran los ataques y a todo aquel que intentaba atacarlo envejecía siglos antes de llegar ante él por su aura temporal.", r: "narrator" },
+
+            { t: "Zeus se lanzó contra su padre, esgrimiendo el rayo como si fuera una espada para decapitarlo.", r: "narrator" },
+            { t: "Crono arremolinó la energía del ambiente en sus manos, creando dos hojas de energía y parando el ataque.", r: "narrator" },
+            { t: "Padre e hijo volvieron a enfrentarse en combate singular, como hicieron milenios atrás, la creación a su alrededor fue reducida a cenizas por el poder desatado.", r: "narrator" },
+            { t: "Cada golpe y parada hacía temblar la realidad, mortales e inmortales gritaron al sentir ese poder, muchos perdieron la cordura y otros simplemente fueron borrados de la existencia como si solo fueran un pensamiento fugaz.", r: "narrator" },
+
+            { t: "Zeus sonrió, estaba haciendo retroceder a su padre con sus ataques, esta vez lo mataría y reafirmaría su dominio sobre la creación.", r: "narrator" },
+            { t: "Entonces sintió un dolor agudo en el torso y el filo de una lanza atravesó su espalda, saliendo la punta de la hoja de su pecho.", r: "narrator" },
+            { t: "Giró su rostro y su mirada fue de asombro, al ver a Ares, empuñando su lanza contra él y un grito de dolor salió de su garganta, cuándo la hoja salió de su cuerpo.", r: "narrator" },
+            { t: "Las piernas de Zeus fallaron y cayó de rodillas sobre el polvoriento suelo, la sangre mancha su pecho y su túnica, su respiración era un siseo entrecortado, mientras sentía la mirada de diversión y triunfo de Cronos.", r: "narrator" },
+
+            { t: "—¿Por qué lo has hecho, hijo mío?", r: "zeus" },
+            { t: "Preguntó Zeus, sintiendo la ironía de aquel momento y sufriendo el mismo destino de su padre, al ser derrotado por su hijo.", r: "narrator" },
+            { t: "—Yo... no era tu enemigo...", r: "zeus" },
+
+            { t: "—Porque mi abuelo puede darme algo que tú me has negado: un lugar donde vivir y amar a Afrodita.", r: "ares" },
+            { t: "Ares respondió con frialdad absoluta y pateó el cuerpo de Zeus, haciéndolo caer al polvo.", r: "narrator" },
+            { t: "—Es tu fin, padre.", r: "ares" },
+
+            { t: "Hades vio sombrío como Ares decapitaba a Zeus y alzaba la cabeza, había cierta ironía en ello, pues ellos habían destronado a su padre y ahora Zeus era asesinado y destronado por su hijo.", r: "narrator" },
+            { t: "Suspiró y miró a lo largo del campo de batalla, vio explotar a Poseidón cuando el Titán Océano, se transformó en agua y entró por su boca sin interferencia alguna, para luego reconstituirse dentro del Dios, reventándolo en mil pedazos.", r: "narrator" },
+            { t: "Helios yacía empalado al estrellarse su carro celeste contra un bosque, Hefesto resistía desesperado, golpeando con su martillo y sangrando un centenar de cortes.", r: "narrator" },
+            { t: "Deméter, Hera y Hestia habían sido capturadas como trofeos de guerra, Baco había sido decapitado y los centauros bebían su sangre como si fuera vino, mientras los faunos pateaban su cabeza como si fuera una pelota.", r: "narrator" },
+            { t: "Artemisa y Atenea lideraban la retirada de las fuerzas supervivientes, que eran perseguidas por hordas de almas condenadas.", r: "narrator" },
+            { t: "Hermes había sido petrificado y su cuerpo roto dispersado por el campo de batalla.", r: "narrator" },
+
+            { t: "Hades sabía que era el fin de la era de los Dioses del Olimpo, era el ciclo de la vida en el universo.", r: "narrator" },
+            { t: "Todo nacía, crecía, se reproducía y finalmente moría, ahora era su turno y tarde o temprano, también lo sería para el nuevo orden que se alzaba.", r: "narrator" },
+            { t: "Sonrió levemente con tristeza y suspiró, sabiendo que al menos su amada y sus hijos estaban en el Elíseo, fuera de aquel ciclo de vida, muerte y destrucción sin sentido.", r: "narrator" }
+        ];
+
+        function initAudioBook() {
+            const contentArea = document.getElementById('contentArea');
+            const playBtn = document.getElementById('playBtn');
+            const pauseIcon = document.getElementById('pauseIcon');
+            const playIcon = document.getElementById('playIcon');
+            const visualizer = document.getElementById('visualizer');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const characterLabel = document.getElementById('characterLabel');
+            const fontToggleBtn = document.getElementById('fontToggleBtn');
+            const restartBtn = document.getElementById('restartBtn');
+
+            contentArea.innerHTML = rawSegments.map((seg, index) => {
+                let classes = "mb-4 block transition-colors duration-300 rounded px-2 -mx-2";
+                if (seg.r !== 'narrator') classes += " italic border-l-4 border-amber-900/50 pl-4 my-6";
+                return `<span id="seg-${index}" class="${classes}" data-role="${seg.r}">${seg.t}</span>`;
+            }).join('');
+
+            let currentSegmentIndex = 0;
+            let isPlaying = false;
+            let synthesis = window.speechSynthesis;
+            let currentUtterance = null;
+            let voice = null;
+
+            function loadVoice() {
+                const voices = synthesis.getVoices();
+                voice = voices.find(v => v.lang.includes('es') && (v.name.includes('Google') || v.name.includes('Premium'))) || 
+                        voices.find(v => v.lang.includes('es'));
+            }
+            if (synthesis.onvoiceschanged !== undefined) synthesis.onvoiceschanged = loadVoice;
+            loadVoice();
+
+            function speakSegment(index) {
+                if (index >= rawSegments.length) {
+                    resetPlayer();
+                    return;
+                }
+
+                currentSegmentIndex = index;
+                const seg = rawSegments[index];
+                
+                document.querySelectorAll('.highlight-active').forEach(el => el.classList.remove('highlight-active'));
+                const el = document.getElementById(`seg-${index}`);
+                if (el) {
+                    el.classList.add('highlight-active');
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+
+                const pct = Math.round(((index + 1) / rawSegments.length) * 100);
+                progressBar.style.width = `${pct}%`;
+                progressText.innerText = `${pct}%`;
+
+                characterLabel.innerText = seg.r.toUpperCase();
+                characterLabel.style.opacity = '1';
+
+                synthesis.cancel(); 
+                currentUtterance = new SpeechSynthesisUtterance(seg.t);
+                currentUtterance.voice = voice;
+                
+                switch(seg.r) {
+                    case 'cronos':
+                        currentUtterance.pitch = 0.6; 
+                        currentUtterance.rate = 0.8;  
+                        break;
+                    case 'hades':
+                        currentUtterance.pitch = 0.8; 
+                        currentUtterance.rate = 0.95; 
+                        break;
+                    case 'zeus':
+                        currentUtterance.pitch = 1.1; 
+                        currentUtterance.rate = 1.0; 
+                        break;
+                    case 'ares':
+                        currentUtterance.pitch = 0.9; 
+                        currentUtterance.rate = 1.1;  
+                        break;
+                    default: 
+                        currentUtterance.pitch = 1.0;
+                        currentUtterance.rate = 1.0;
+                }
+
+                currentUtterance.onend = () => {
+                    if (isPlaying) {
+                        const pauseDuration = seg.r === 'narrator' ? 400 : 800; // Longer pause after dialogue
+                        setTimeout(() => {
+                            if (isPlaying) speakSegment(index + 1);
+                        }, pauseDuration);
+                    }
+                };
+
+                synthesis.speak(currentUtterance);
+            }
+
+            function togglePlay() {
+                if (isPlaying) {
+                    isPlaying = false;
+                    synthesis.cancel();
+                    visualizer.classList.add('paused');
+                    visualizer.classList.remove('playing');
+                    playIcon.classList.remove('hidden');
+                    pauseIcon.classList.add('hidden');
+                } else {
+                    isPlaying = true;
+                    visualizer.classList.remove('paused');
+                    visualizer.classList.add('playing');
+                    playIcon.classList.add('hidden');
+                    pauseIcon.classList.remove('hidden');
+                    speakSegment(currentSegmentIndex);
+                }
+            }
+
+            function resetPlayer() {
+                isPlaying = false;
+                synthesis.cancel();
+                currentSegmentIndex = 0;
+                visualizer.classList.add('paused');
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+                progressBar.style.width = '0%';
+                document.querySelectorAll('.highlight-active').forEach(el => el.classList.remove('highlight-active'));
+                document.getElementById('contentArea').scrollTo(0,0);
+            }
+
+            playBtn.addEventListener('click', togglePlay);
+            restartBtn.addEventListener('click', resetPlayer);
+            
+            let isDyslexicFont = false;
+            fontToggleBtn.addEventListener('click', () => {
+                isDyslexicFont = !isDyslexicFont;
+                if (isDyslexicFont) {
+                    document.body.classList.add('font-dyslexic');
+                    fontToggleBtn.classList.add('bg-amber-900/50', 'text-amber-500', 'border-amber-700');
+                } else {
+                    document.body.classList.remove('font-dyslexic');
+                    fontToggleBtn.classList.remove('bg-amber-900/50', 'text-amber-500', 'border-amber-700');
+                }
+            });
+
+            window.addEventListener('beforeunload', () => {
+                synthesis.cancel();
+            });
+        }
+    </script>
+</body>
+</html>
